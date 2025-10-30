@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: medisecure-frontend-service
+  labels:
+    app: medisecure-frontend
+spec:
+  type: ClusterIP
+  selector:
+    app: medisecure-frontend
+  ports:
+    - port: 80
+      targetPort: 3000

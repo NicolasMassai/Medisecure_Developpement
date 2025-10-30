@@ -1,0 +1,31 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: medisecure-frontend-deployment
+  labels:
+    app: medisecure-frontend
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: medisecure-frontend
+  template:
+    metadata:
+      labels:
+        app: medisecure-frontend
+    spec:
+      containers:
+        - name: medisecure-frontend
+          image: myregistry/medisecure-frontend:latest
+          ports:
+            - containerPort: 3000
+          env:
+            - name: ENV
+              value: "production"
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "256Mi"
