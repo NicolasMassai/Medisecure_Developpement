@@ -1,19 +1,10 @@
-# Dockerfile pour le frontend
-FROM node:18-alpine
-
-# Update Alpine packages to reduce vulnerabilities
-RUN apk update && apk upgrade --no-cache
-
+FROM node:20-alpine AS builder
 WORKDIR /app
-
-# Copier package.json
-COPY package.json ./
-
-# Installer les dépendances (utiliser npm install car pas de package-lock.json)
+COPY package*.json .
 RUN npm install
+COPY . .
+RUN npm run build
 
-# Exposer le port
-EXPOSE 3000
-
-# Commande de démarrage
-CMD ["npm", "run", "dev"]
+FROM nginx:alpine
+COPY --from=builder /app/dist /usr/share/nginx/html
+COPY nginx.conf /etc/nginx/conf.d/default.conf

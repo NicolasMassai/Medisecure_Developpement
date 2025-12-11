@@ -16,7 +16,7 @@ spec:
     spec:
       containers:
         - name: medisecure-backend
-          image: myregistry/medisecure-backend:latest
+          image: nicolasmassai/medisecure-backend:latest
           ports:
             - containerPort: 8000
           env:

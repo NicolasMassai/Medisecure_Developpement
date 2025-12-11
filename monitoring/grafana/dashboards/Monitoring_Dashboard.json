@@ -1,0 +1,114 @@
+{
+  "id": null,
+  "title": "MediSecure - Monitoring Dashboard",
+  "uid": "medisecure-dashboard",
+  "timezone": "browser",
+  "schemaVersion": 36,
+  "version": 1,
+  "refresh": "10s",
+  "panels": [
+    {
+      "type": "stat",
+      "title": "API - Temps de réponse moyen (ms)",
+      "datasource": "Prometheus",
+      "targets": [
+        {
+          "expr": "rate(symfony_request_duration_seconds_sum[5m]) / rate(symfony_request_duration_seconds_count[5m]) * 1000",
+          "format": "time_series"
+        }
+      ],
+      "gridPos": { "x": 0, "y": 0, "w": 8, "h": 4 }
+    },
+
+    {
+      "type": "stat",
+      "title": "API - Taux d'erreur (%)",
+      "datasource": "Prometheus",
+      "targets": [
+        {
+          "expr": "(rate(http_request_errors_total[5m]) / rate(http_requests_total[5m])) * 100",
+          "format": "time_series"
+        }
+      ],
+      "gridPos": { "x": 8, "y": 0, "w": 8, "h": 4 }
+    },
+
+    {
+      "type": "graph",
+      "title": "Requêtes HTTP / seconde",
+      "datasource": "Prometheus",
+      "targets": [
+        {
+          "expr": "rate(http_requests_total[1m])",
+          "legendFormat": "req/s",
+          "format": "time_series"
+        }
+      ],
+      "gridPos": { "x": 0, "y": 4, "w": 16, "h": 8 }
+    },
+
+    {
+      "type": "graph",
+      "title": "Temps de réponse par endpoint",
+      "datasource": "Prometheus",
+      "targets": [
+        {
+          "expr": "rate(symfony_request_duration_seconds_sum[5m]) / rate(symfony_request_duration_seconds_count[5m])",
+          "legendFormat": "{{method}} {{route}}",
+          "format": "time_series"
+        }
+      ],
+      "gridPos": { "x": 0, "y": 12, "w": 24, "h": 8 }
+    },
+
+    {
+      "type": "gauge",
+      "title": "CPU Serveur (%)",
+      "datasource": "Prometheus",
+      "targets": [
+        {
+          "expr": "100 - (avg by(instance)(irate(node_cpu_seconds_total{mode=\"idle\"}[5m])) * 100)"
+        }
+      ],
+      "gridPos": { "x": 0, "y": 20, "w": 6, "h": 6 }
+    },
+
+    {
+      "type": "gauge",
+      "title": "RAM utilisée (%)",
+      "datasource": "Prometheus",
+      "targets": [
+        {
+          "expr": "(1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) * 100"
+        }
+      ],
+      "gridPos": { "x": 6, "y": 20, "w": 6, "h": 6 }
+    },
+
+    {
+      "type": "graph",
+      "title": "Utilisation CPU containers (cAdvisor)",
+      "datasource": "Prometheus",
+      "targets": [
+        {
+          "expr": "rate(container_cpu_usage_seconds_total{image!=\"\"}[1m])",
+          "legendFormat": "{{name}}"
+        }
+      ],
+      "gridPos": { "x": 0, "y": 26, "w": 24, "h": 8 }
+    },
+
+    {
+      "type": "graph",
+      "title": "Disponibilité (Blackbox)",
+      "datasource": "Prometheus",
+      "targets": [
+        {
+          "expr": "probe_success",
+          "legendFormat": "Uptime"
+        }
+      ],
+      "gridPos": { "x": 0, "y": 34, "w": 24, "h": 6 }
+    }
+  ]
+}

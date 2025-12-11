@@ -115,3 +115,6 @@ if __name__ == "__main__":
     
     logger.info(f"Démarrage du serveur sur {host}:{port} (reload: {reload})")
     uvicorn.run("api.main:app", host=host, port=port, reload=reload)
+
+
+    

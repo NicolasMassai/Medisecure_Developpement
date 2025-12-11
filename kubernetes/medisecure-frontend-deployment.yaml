@@ -16,7 +16,7 @@ spec:
     spec:
       containers:
         - name: medisecure-frontend
-          image: myregistry/medisecure-frontend:latest
+          image: nicolasmassai/medisecure-frontend:latest
           ports:
             - containerPort: 3000
           env:

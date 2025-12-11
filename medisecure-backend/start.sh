@@ -60,3 +60,4 @@ echo "Environment: $ENVIRONMENT"
 # Démarrer l'API
 echo 'Démarrage de l API...'
 exec uvicorn api.main:app --host "$HOST" --port "$PORT" --reload
+

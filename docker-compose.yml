@@ -1,0 +1,84 @@
+version: "3.9"
+
+services:
+  backend:
+    build: ./medisecure-backend
+    container_name: medisecure-backend
+    environment:
+      DATABASE_URL: postgresql+asyncpg://medisecure:password@db:5432/medisecure
+      REDIS_URL: redis://cache:6379
+    ports:
+      - "8000:8000"
+    depends_on:
+      - db
+      - cache
+    networks:
+      - medisecure-net
+
+  frontend:
+    build: ./medisecure-frontend
+    container_name: medisecure-frontend
+    ports:
+      - "3000:80"
+    networks:
+      - medisecure-net
+
+  db:
+    image: postgres:13-alpine
+    container_name: medisecure-db
+    environment:
+      POSTGRES_USER: medisecure
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: medisecure
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - medisecure-net
+
+  cache:
+    image: redis:7-alpine
+    container_name: medisecure-cache
+    networks:
+      - medisecure-net
+
+  nginx:
+    image: nginx:alpine
+    container_name: medisecure-nginx
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - backend
+      - frontend
+    networks:
+      - medisecure-net
+
+  prometheus:
+    image: prom/prometheus
+    container_name: medisecure-prometheus
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml
+      - prometheus_data:/prometheus
+    ports:
+      - "9090:9090"
+    networks:
+      - medisecure-net
+
+  grafana:
+    image: grafana/grafana
+    container_name: medisecure-grafana
+    ports:
+      - "3001:3000"
+    volumes:
+      - grafana_data:/var/lib/grafana
+    networks:
+      - medisecure-net
+
+networks:
+  medisecure-net:
+
+volumes:
+  postgres_data:
+  prometheus_data:
+  grafana_data:

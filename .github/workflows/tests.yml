@@ -1,0 +1,31 @@
+name: PHPUnit + Coverage
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  php-tests:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build -t ci-tests .
+
+      - name: Run tests with coverage
+        run: docker run -v ${{ github.workspace }}/coverage:/app/coverage ci-tests
+
+      - name: Upload HTML Coverage
+        uses: actions/upload-artifact@v4
+        with:
+          name: html-coverage
+          path: coverage/html
+
+      - name: Upload Clover Coverage
+        uses: actions/upload-artifact@v4
+        with:
+          name: clover-xml
+          path: coverage/clover.xml

@@ -1,0 +1,68 @@
+name: CI/CD MédiSecure
+
+on:
+  push:
+    branches: [ "dev", "staging", "main" ]
+  pull_request:
+    branches: [ "dev", "staging", "main" ]
+
+jobs:
+
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Login to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GHCR_TOKEN }}
+
+      - name: Build backend image
+        run: docker build -t ghcr.io/medisecure/backend:${{ github.sha }} backend/
+
+      - name: Build frontend image
+        run: docker build -t ghcr.io/medisecure/frontend:${{ github.sha }} frontend/
+
+      - name: Push images
+        run: |
+          docker push ghcr.io/medisecure/backend:${{ github.sha }}
+          docker push ghcr.io/medisecure/frontend:${{ github.sha }}
+
+  tests:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run backend tests
+        run: |
+          pip install -r backend/requirements.txt
+          pytest backend/tests --junitxml=report.xml
+
+      - name: Run frontend tests
+        run: |
+          cd frontend
+          npm install
+          npm test -- --ci
+
+  deploy:
+    needs: tests
+    runs-on: ubuntu-latest
+    environment: ${{ github.ref_name }}
+    if: github.ref == 'refs/heads/main'
+    steps:
+      - name: Deploy to production server
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_PROD }}
+          script: |
+            cd /srv/medisecure
+            docker-compose pull
+            docker-compose up -d --remove-orphans
+            docker system prune -f
+  
